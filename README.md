@@ -1,11 +1,22 @@
 # Twiggy Genie
+**Live link:** https://YOUR-APP.onrender.com · **MCP endpoint:** https://YOUR-APP.onrender.com/mcp
+
 FastAPI commerce API + MCP server (`/mcp`, Streamable HTTP) + Genie web agent, in one file (`app.py`).
 
 ## Setup
-`pip install -r requirements.txt`, set the variables in `.env.example` as environment variables, then `uvicorn app:app`.
+`pip install -r requirements.txt`, set `LLM_KEY` (Groq) as an environment variable, then `uvicorn app:app`. Optional: `LLM_BASE`, `LLM_MODEL`, `STAGE_SEC`, `CHECK_HOURS`.
 Tests: `python test_app.py` (no LLM key needed). Evals: `python evals.py 25` (needs key; resumes if the daily limit stops it).
 
+## Deploy on Render
+New > Web Service, connect this repo (Python 3, Free).
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn app:app --host 0.0.0.0 --port $PORT`
+- Environment variable: `LLM_KEY`
+
+**Cron job:** at cron-job.org, open the live link every 10 minutes (`*/10 * * * *`, no expiry) so the free server does not sleep.
+
 ## Test token / MCP
+`$URL` is the live link.
 `curl -X POST $URL/api/eval/token -H 'Content-Type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'`
 MCP Inspector: `npx @modelcontextprotocol/inspector`, transport Streamable HTTP, URL `$URL/mcp`, header `Authorization: Bearer <token>`.
 Test logins: sign up in the web page (any email and password).
@@ -19,7 +30,20 @@ Not done: token-by-token streaming (events stream, the reply arrives whole), SSE
 Limits: SQLite (resets when a free host restarts); opening hours enforced only with CHECK_HOURS=1 (`is_open` is always enforced); no delivery fee.
 
 ## Eval results
-Run `python evals.py 25` and paste EVALS.md here.
+openai/gpt-oss-120b, 25 intents
+
+| Metric | Value |
+|---|---|
+| Task success | 20/25 |
+| Constraint violations | 0 |
+| Average tool calls | 2.1 |
+| Average latency | 7.4 s |
+| Tokens in / out | 87,317 / 10,692 |
+| Cost | $0 on free tier (about $0.02 at paid rates) |
+
+Failed intents: 2, 5, 14, 15, 20. Intents 5, 15 and 20 ask for food the dataset does not have in that city. Intents 2 and 14 are open failures.
 
 ## AI usage log
-Code and docs first drafted with Claude (Anthropic). Add your own changes here.
+Code, tests and docs were generated with Claude (Anthropic). I ran the tests and evals and deployed the app.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the design and trade-offs.
