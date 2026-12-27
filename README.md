@@ -1,6 +1,9 @@
 # Twiggy Genie
 **Live link:** https://twiggy-genie-food-ordering-ai-app.onrender.com · **MCP endpoint:** https://twiggy-genie-food-ordering-ai-app.onrender.com/mcp
 
+<img width="753" height="598" alt="image" src="https://github.com/user-attachments/assets/a722a8b2-f952-4fd2-97eb-a101195b5d12" />
+
+
 FastAPI commerce API + MCP server (`/mcp`, Streamable HTTP) + Genie web agent, in one file (`app.py`).
 
 ## Setup
